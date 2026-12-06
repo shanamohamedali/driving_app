@@ -4,7 +4,7 @@ import { openDb } from './db.ts';
 
 const config = loadConfig();
 const db = openDb(config.databasePath);
-const app = await buildApp({ db, config });
+const app = await buildApp({ db, config }, { frontends: true });
 
 // Expired sessions pile up otherwise.
 const cleanup = setInterval(() => {
@@ -20,5 +20,6 @@ const shutdown = async () => {
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
+if (!config.googleClientId) app.log.warn('GOOGLE_CLIENT_ID is not set: nobody can sign in to the apps until it is.');
 if (config.devLogin) app.log.warn('DEV_LOGIN is on: anyone can sign in by email. Never enable this in production.');
 await app.listen({ port: config.port, host: config.host });

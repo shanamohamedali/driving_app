@@ -19,18 +19,25 @@ export function useSession(): Session {
 interface Props {
   role: Role;
   appName: string;
-  googleClientId: string | undefined;
-  /** Shows an email-only login form. Pass import.meta.env.DEV so it never ships. */
-  devLogin: boolean;
   children: ReactNode;
 }
 
+/** From GET /api/auth/config. The server only offers dev login when DEV_LOGIN=1, which it refuses in production. */
+interface AuthConfig {
+  googleClientId: string | null;
+  devLogin: boolean;
+}
+
 /** Renders children only for a signed-in user with the given role. */
-export function SignInGate({ role, appName, googleClientId, devLogin, children }: Props) {
+export function SignInGate({ role, appName, children }: Props) {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
+  const [authConfig, setAuthConfig] = useState<AuthConfig | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    api<AuthConfig>('/auth/config')
+      .then(setAuthConfig)
+      .catch(() => setAuthConfig({ googleClientId: null, devLogin: false }));
     api<Me>('/me')
       .then(setMe)
       .catch((e: unknown) => {
@@ -56,15 +63,17 @@ export function SignInGate({ role, appName, googleClientId, devLogin, children }
   if (me === undefined && !error) return <div className="page center">Loading…</div>;
 
   if (!me) {
+    if (!authConfig && !error) return <div className="page center">Loading…</div>;
+    const googleClientId = authConfig?.googleClientId;
     return (
       <div className="page center stack">
         <h1>{appName}</h1>
         {googleClientId ? (
           <GoogleButton clientId={googleClientId} onCredential={(credential) => signIn('/auth/google', { credential })} />
         ) : (
-          <p className="muted">Set VITE_GOOGLE_CLIENT_ID in .env to enable Google sign-in.</p>
+          <p className="muted">Sign-in isn't set up yet. Please check back soon.</p>
         )}
-        {devLogin && <DevLogin onSubmit={(email, name) => signIn('/auth/dev-login', { email, name })} />}
+        {authConfig?.devLogin && <DevLogin onSubmit={(email, name) => signIn('/auth/dev-login', { email, name })} />}
         {error && <p className="error">{error}</p>}
       </div>
     );

@@ -3,6 +3,7 @@ import Fastify, { type FastifyError } from 'fastify';
 import { SESSION_COOKIE, userForSession } from './auth.ts';
 import type { Config } from './config.ts';
 import type { DB } from './db.ts';
+import { registerFrontends } from './frontends.ts';
 import { HttpError } from './lib/http.ts';
 import { accountRoutes } from './routes/account.ts';
 import { adminRoutes } from './routes/admin.ts';
@@ -15,10 +16,10 @@ export interface Ctx {
   config: Config;
 }
 
-export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}) {
+export async function buildApp(ctx: Ctx, opts: { logger?: boolean; frontends?: boolean } = {}) {
   const app = Fastify({
     logger: opts.logger ?? true,
-    trustProxy: true, // behind Caddy
+    trustProxy: true, // HTTPS ends at the reverse proxy in front of us
     bodyLimit: 64 * 1024,
   });
 
@@ -49,6 +50,8 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}) {
     },
     { prefix: '/api' },
   );
+
+  if (opts.frontends) await registerFrontends(app);
 
   return app;
 }

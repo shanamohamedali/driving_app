@@ -5,6 +5,8 @@ dev-dist/
 
 # Local config and data
 .env
+# Server address and login details: kept local, never pushed (the repo is public)
+deploy.md
 apps/api/data/
 *.db
 *.db-wal

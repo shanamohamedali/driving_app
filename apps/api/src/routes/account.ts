@@ -38,6 +38,9 @@ export function accountRoutes(app: FastifyInstance, { db, config }: Ctx) {
     });
   };
 
+  // Read by the apps at runtime, so one build works with or without Google sign-in set up.
+  app.get('/auth/config', async () => ({ googleClientId: config.googleClientId, devLogin: config.devLogin }));
+
   app.post('/auth/google', async (request, reply) => {
     if (!config.googleClientId) throw new HttpError(503, 'Google sign-in is not configured');
     const { credential } = parse(z.object({ credential: z.string().min(1) }), request.body);

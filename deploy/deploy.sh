@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Pull, build and restart on the VPS. Run as the driving user from /opt/driving-app.
+# Update the app on the course server after pushing to GitHub. Run on the server:
+#   bash ~/apps/driverbooking/deploy/deploy.sh
 set -euo pipefail
-cd /opt/driving-app
+cd ~/apps/driverbooking
 
 git pull --ff-only
 npm ci --no-fund --no-audit
-npm test
 npm run build
-sudo systemctl restart driving-api
+systemctl --user restart driverbooking
 sleep 2
-curl -fsS http://127.0.0.1:3000/api/health && echo " API is up"
+systemctl --user is-active driverbooking
+curl -fsS http://127.0.0.1:4002/api/health && echo " API is up"

@@ -1,8 +1,9 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-export default defineConfig({
-  envDir: '../..', // read VITE_* variables from the repo-root .env
+// Production builds are served from /admin/ by the API (apps/api/src/frontends.ts).
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/admin/' : '/',
   plugins: [
     react(),
   ],
@@ -11,4 +12,4 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': 'http://127.0.0.1:3000' },
   },
-});
+}));

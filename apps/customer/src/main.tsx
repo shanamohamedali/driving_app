@@ -6,12 +6,7 @@ import { App } from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <SignInGate
-      role="customer"
-      appName="Drive Book"
-      googleClientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}
-      devLogin={import.meta.env.DEV}
-    >
+    <SignInGate role="customer" appName="Drive Book">
       <App />
     </SignInGate>
   </StrictMode>,

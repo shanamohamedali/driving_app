@@ -24,7 +24,7 @@ export const site = {
 
   // Where the "Book a driver" and driver app links go.
   urls: {
-    book: { dev: 'http://localhost:5173', prod: 'https://app.example.com' }, // PLACEHOLDER prod domain
-    driverApp: { dev: 'http://localhost:5174', prod: 'https://driver.example.com' }, // PLACEHOLDER prod domain
+    book: { dev: 'http://localhost:5173', prod: '/app/' }, // served by the API on the same address
+    driverApp: { dev: 'http://localhost:5174', prod: '/driver/' },
   },
 } as const;

@@ -84,8 +84,8 @@ Plain HTML pages (good for Google and fast on cheap phones), built with Vite. No
 ### Google sign-in
 
 1. In Google Cloud Console, go to **APIs & Services > Credentials** and create an OAuth client ID of type **Web application**.
-2. Under **Authorized JavaScript origins**, add `http://localhost:5173`, `http://localhost:5174`, `http://localhost:5175` and your production domains.
-3. Put the client ID in both `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` in `.env`.
+2. Under **Authorized JavaScript origins**, add `http://localhost:5173`, `http://localhost:5174`, `http://localhost:5175` and the live address (`https://driverbooking-shaanamohamedali.dhilber.in`).
+3. Put the client ID in `GOOGLE_CLIENT_ID`: in `.env` locally, or in `~/.config/driverbooking.env` on the server. Then restart the API. The apps read it from `GET /api/auth/config`, so you don't need to rebuild.
 
 How roles are decided:
 
@@ -127,31 +127,23 @@ commission = fare × commission %      driver earning = fare − commission
 - The final fare uses the actual start and end times.
 - Money is stored as integer paise (1 rupee = 100 paise) to avoid rounding errors.
 
-## Deploy to the Ubuntu VPS
+## Deployment
 
-One-time setup (as root or with sudo):
+The app runs on a shared course server as `driverbooking`, at https://driverbooking-shaanamohamedali.dhilber.in. The API serves everything from one address, on port 4002:
+
+| Path | What |
+|---|---|
+| `/` | Public website (`apps/web`) |
+| `/app/` | Customer app |
+| `/driver/` | Driver app |
+| `/admin/` | Drive Admin |
+| `/api/` | API |
+
+HTTPS ends at the instructor's proxy. The server rules, folder layout and update steps are in [CLAUDE.md](CLAUDE.md#deployment). To update after pushing to GitHub, run this on the server:
 
 ```bash
-# Node 24+ (NodeSource), Caddy, sqlite3
-curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && apt install -y nodejs sqlite3
-apt install -y caddy   # see https://caddyserver.com/docs/install for the apt repo
-
-useradd --system --create-home --home-dir /opt/driving-app driving
-mkdir -p /var/lib/driving-app && chown driving: /var/lib/driving-app
-sudo -u driving git clone <your-repo-url> /opt/driving-app
-
-cp /opt/driving-app/.env.example /etc/driving-app.env
-#   edit it: set GOOGLE_CLIENT_ID, ADMIN_EMAILS, DATABASE_PATH=/var/lib/driving-app/app.db,
-#   and remove DEV_LOGIN. VITE_GOOGLE_CLIENT_ID also needs to be in /opt/driving-app/.env for the build.
-
-cp /opt/driving-app/deploy/driving-api.service /etc/systemd/system/
-systemctl enable --now driving-api
-cp /opt/driving-app/deploy/Caddyfile /etc/caddy/Caddyfile   # set your domains first
-systemctl reload caddy
+bash ~/apps/driverbooking/deploy/deploy.sh
 ```
-
-- To deploy an update, run `deploy/deploy.sh` as the `driving` user. It needs sudo rights only for `systemctl restart driving-api`.
-- For backups, schedule `deploy/backup.sh` nightly with cron, and also copy the backups off the VPS.
 
 ## Not built yet (suggested order)
 
