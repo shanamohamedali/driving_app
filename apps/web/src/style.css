@@ -191,8 +191,26 @@ a:hover {
   text-decoration: none;
 }
 .brand-mark {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.brand-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.brand-tagline {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sign);
+}
+.footer-tagline {
+  margin-left: 6px;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: #8fd4b4;
 }
 .site-nav {
   display: flex;

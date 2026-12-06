@@ -22,13 +22,12 @@ const SPAS = [
 ];
 const WEBSITE = dist('web');
 
-// The service worker, its registration and HTML must never be cached, or users get stuck on old versions.
-const NO_CACHE = /(\.html|\/sw\.js|\/registerSW\.js|\.webmanifest)$/;
-
+// Files under assets/ have a content hash in their name, so they can be cached forever. Everything else
+// (HTML, the service worker, the manifest, icons) keeps its name across releases: browsers must re-check
+// it each time, or users get stuck on old versions.
 function setHeaders(res: { setHeader(name: string, value: string): void }, path: string) {
-  const p = path.replaceAll('\\', '/');
-  if (p.includes('/assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  else if (NO_CACHE.test(p)) res.setHeader('Cache-Control', 'no-cache');
+  const hashed = path.replaceAll('\\', '/').includes('/assets/');
+  res.setHeader('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');
 }
 
 export async function registerFrontends(app: FastifyInstance) {

@@ -7,6 +7,9 @@
  * coast a little out to sea and the border with Karnataka and Tamil Nadu
  * to within a few km, which is enough to accept or refuse a pickup.
  */
+/** "Povaam" is Malayalam for "let's go". */
+export const BRAND = { name: 'Povaam', tagline: "Let's go" } as const;
+
 export const SERVICE_AREA = {
   name: 'Kerala',
   polygon: [

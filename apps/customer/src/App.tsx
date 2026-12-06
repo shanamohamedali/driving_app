@@ -25,7 +25,7 @@ export function App() {
   return (
     <>
       <header className="bar">
-        <strong>Drive Book</strong>
+        <strong>Povaam</strong>
         <div className="row">
           <span className="muted">{me.name}</span>
           <button className="secondary" onClick={logout}>

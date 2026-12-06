@@ -4,8 +4,9 @@
  * Pages use them as {{key}} (see vite.config.ts).
  */
 export const site = {
-  brand: 'Drive Book', // PLACEHOLDER: your brand name
-  legalName: 'Drive Book Private Limited', // PLACEHOLDER: registered company name (for Terms, Privacy, Razorpay)
+  brand: 'Povaam', // Malayalam for "let's go"
+  tagline: "Let's go",
+  legalName: 'Povaam Private Limited', // PLACEHOLDER: registered company name (for Terms, Privacy, Razorpay)
   domain: 'example.com', // PLACEHOLDER: your domain, without https://
 
   phoneDisplay: '+91 00000 00000', // PLACEHOLDER: support phone, as shown
@@ -19,7 +20,7 @@ export const site = {
   // Driver requirements shown on the "Drive with us" page. PLACEHOLDER: set your own.
   driverMinAge: '21',
   driverMinLicenceYears: '3',
-  driverShare: '80%', // what drivers keep of each fare; keep in step with the commission in Drive Admin
+  driverShare: '80%', // what drivers keep of each fare; keep in step with the commission in Povaam Admin
   driverCallbackDays: '2 working days',
 
   // Where the "Book a driver" and driver app links go.

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Me, Role } from '../index.ts';
+import { BRAND, type Me, type Role } from '../index.ts';
 import { api, ApiError } from './api.ts';
 
 interface Session {
@@ -19,6 +19,8 @@ export function useSession(): Session {
 interface Props {
   role: Role;
   appName: string;
+  /** URL of the app icon, e.g. `${import.meta.env.BASE_URL}icon-192.png`. */
+  logo?: string;
   children: ReactNode;
 }
 
@@ -29,7 +31,7 @@ interface AuthConfig {
 }
 
 /** Renders children only for a signed-in user with the given role. */
-export function SignInGate({ role, appName, children }: Props) {
+export function SignInGate({ role, appName, logo, children }: Props) {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [authConfig, setAuthConfig] = useState<AuthConfig | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +69,11 @@ export function SignInGate({ role, appName, children }: Props) {
     const googleClientId = authConfig?.googleClientId;
     return (
       <div className="page center stack">
-        <h1>{appName}</h1>
+        {logo && <img src={logo} alt="" width={72} height={72} />}
+        <div>
+          <h1>{appName}</h1>
+          <p className="muted">{BRAND.tagline}</p>
+        </div>
         {googleClientId ? (
           <GoogleButton clientId={googleClientId} onCredential={(credential) => signIn('/auth/google', { credential })} />
         ) : (

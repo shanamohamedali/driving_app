@@ -16,7 +16,7 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('.site-nav a:not
   if (!url.hash && url.pathname === location.pathname) link.setAttribute('aria-current', 'page');
 }
 
-// Live prices: the page ships with defaults, then shows what's set in Drive Admin.
+// Live prices: the page ships with defaults, then shows what's set in Povaam Admin.
 const duration = (minutes: number) =>
   minutes % 60 === 0 ? `${minutes / 60} hour${minutes === 60 ? '' : 's'}` : `${minutes} minutes`;
 const hour12 = (h: number) => (h === 0 ? '12 am' : h === 12 ? '12 pm' : h < 12 ? `${h} am` : `${h - 12} pm`);

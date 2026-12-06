@@ -1,4 +1,6 @@
-# Driving App
+# Povaam
+
+*Let's go.* "Povaam" is Malayalam for "let's go".
 
 An on-demand driver service: customers book a driver to drive **their own car**, the platform matches a driver, and the platform keeps a commission on the fare.
 
@@ -9,7 +11,7 @@ A public website and three web apps share one API:
 | Public website | `apps/web` | http://localhost:5176 | Everyone: company info, services, pricing, "Drive with us" application form, policies |
 | Customer PWA | `apps/customer` | http://localhost:5173 | Customers: add cars, book, track, see the OTP |
 | Driver PWA | `apps/driver` | http://localhost:5174 | Drivers: go online, accept, start with OTP, end, earnings |
-| Drive Admin (dashboard) | `apps/admin` | http://localhost:5175 | Your team: live bookings, driver applications, manual assignment, drivers, payouts, pricing |
+| Povaam Admin (dashboard) | `apps/admin` | http://localhost:5175 | Your team: live bookings, driver applications, manual assignment, drivers, payouts, pricing |
 | API | `apps/api` | http://localhost:3000/api | Everything above |
 
 Shared types and the booking state machine live in `packages/shared`.
@@ -56,7 +58,7 @@ npm run dev:web
 
 With `DEV_LOGIN=1` (the default in `.env.example`), each app shows a **Dev login** form, so you can sign in as any email without setting up Google. To try the whole flow:
 
-1. Open Drive Admin (5175) and sign in with the email in `ADMIN_EMAILS`. Under **Drivers**, add a driver (for example `driver@test.local`) and tick *Documents verified*.
+1. Open Povaam Admin (5175) and sign in with the email in `ADMIN_EMAILS`. Under **Drivers**, add a driver (for example `driver@test.local`) and tick *Documents verified*.
 2. Open the customer app (5173) and sign in as `customer@test.local`. Add your phone number, add a car, then book with **Use my current location**.
 3. Open the driver app (5174) in another browser profile or a private window, so it has its own session. Sign in as `driver@test.local`, **Go online**, and accept the request.
 4. Read the 4-digit code from the customer app, **Start trip** in the driver app, then **End trip**.
@@ -76,8 +78,8 @@ Plain HTML pages (good for Google and fast on cheap phones), built with Vite. No
 
 - **Pages:** home (`index.html`), drive with us (`drivers.html`), about and contact (`about.html`), and draft **terms**, **privacy** and **refunds** policies. Razorpay asks for those policy pages before activating payments.
 - **Your details live in one file:** `apps/web/site.config.ts`. Every value marked `PLACEHOLDER` is made up: brand name, company name, domain, phone, WhatsApp, email, address, support hours, grievance officer, driver requirements and production app URLs. Pages use them as `{{key}}`; shared header and footer are in `apps/web/partials/`.
-- **Prices are live:** the pricing section reads `/api/public/pricing`, so it always matches what you set in Drive Admin. The page has fallback prices if the API is down.
-- **Driver applications:** the "Drive with us" form posts to `/api/public/driver-applications` (rate-limited to 5 per connection per hour, with a hidden field that catches bots). Applications appear in Drive Admin under **Applications**: call the applicant, check documents in person, then **Approve as driver** to create their account. The form deliberately doesn't collect Aadhaar numbers or document scans.
+- **Prices are live:** the pricing section reads `/api/public/pricing`, so it always matches what you set in Povaam Admin. The page has fallback prices if the API is down.
+- **Driver applications:** the "Drive with us" form posts to `/api/public/driver-applications` (rate-limited to 5 per connection per hour, with a hidden field that catches bots). Applications appear in Povaam Admin under **Applications**: call the applicant, check documents in person, then **Approve as driver** to create their account. The form deliberately doesn't collect Aadhaar numbers or document scans.
 - **Policies are drafts.** Each shows a "Draft for review" notice (`partials/draft-notice.html`). Have a lawyer review them, then remove the notice.
 - **Also replace** `example.com` in `apps/web/public/robots.txt` and `sitemap.xml`.
 
@@ -136,7 +138,7 @@ The app runs on a shared course server as `driverbooking`, at https://driverbook
 | `/` | Public website (`apps/web`) |
 | `/app/` | Customer app |
 | `/driver/` | Driver app |
-| `/admin/` | Drive Admin |
+| `/admin/` | Povaam Admin |
 | `/api/` | API |
 
 HTTPS ends at the instructor's proxy. The server rules, folder layout and update steps are in [CLAUDE.md](CLAUDE.md#deployment). To update after pushing to GitHub, run this on the server:

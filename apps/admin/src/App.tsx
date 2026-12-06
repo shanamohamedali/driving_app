@@ -26,7 +26,7 @@ export function App() {
     <>
       <header className="bar">
         <div className="row">
-          <strong>Drive Admin</strong>
+          <strong>Povaam Admin</strong>
           <nav className="tabs">
             {TABS.map((t) => (
               <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>

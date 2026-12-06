@@ -6,7 +6,7 @@ import { App } from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <SignInGate role="driver" appName="Drive Partner">
+    <SignInGate role="driver" logo={`${import.meta.env.BASE_URL}icon-192.png`} appName="Povaam Driver">
       <App />
     </SignInGate>
   </StrictMode>,

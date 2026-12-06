@@ -1,4 +1,6 @@
-# Driver booking app
+# Povaam (driver booking app)
+
+Brand: **Povaam**, tagline "Let's go" (Malayalam for "let's go"). The logo is drawn in `scripts/make-icons.mjs`; run `node scripts/make-icons.mjs` after changing it.
 
 On-demand acting drivers for Kerala. A driver drives the customer's own car, booked by the hour. This is an npm workspaces monorepo:
 
