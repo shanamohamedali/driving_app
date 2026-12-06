@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# Local config and data
+.env
+apps/api/data/
+*.db
+*.db-wal
+*.db-shm
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

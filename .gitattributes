@@ -1,0 +1,4 @@
+# Keep shell scripts and deploy configs with Unix line endings, even when edited on Windows.
+*.sh text eol=lf
+deploy/* text eol=lf
+*.png binary

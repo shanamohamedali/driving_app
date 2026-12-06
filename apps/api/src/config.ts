@@ -1,0 +1,36 @@
+import { fileURLToPath } from 'node:url';
+
+export interface Config {
+  isProduction: boolean;
+  port: number;
+  host: string;
+  databasePath: string;
+  googleClientId: string | null;
+  adminEmails: Set<string>;
+  /** Email-only login for local development. Never allowed in production. */
+  devLogin: boolean;
+  driverRadiusKm: number;
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const isProduction = env.NODE_ENV === 'production';
+  const devLogin = env.DEV_LOGIN === '1';
+  if (isProduction && devLogin) throw new Error('DEV_LOGIN must not be enabled when NODE_ENV=production');
+  if (isProduction && !env.GOOGLE_CLIENT_ID) throw new Error('GOOGLE_CLIENT_ID is required in production');
+
+  return {
+    isProduction,
+    port: Number(env.PORT ?? 3000),
+    host: env.HOST ?? '127.0.0.1',
+    databasePath: env.DATABASE_PATH ?? fileURLToPath(new URL('../data/app.db', import.meta.url)),
+    googleClientId: env.GOOGLE_CLIENT_ID || null,
+    adminEmails: new Set(
+      (env.ADMIN_EMAILS ?? '')
+        .split(',')
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+    devLogin,
+    driverRadiusKm: Number(env.DRIVER_RADIUS_KM ?? 10),
+  };
+}

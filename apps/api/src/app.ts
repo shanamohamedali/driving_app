@@ -1,0 +1,52 @@
+import cookie from '@fastify/cookie';
+import Fastify, { type FastifyError } from 'fastify';
+import { SESSION_COOKIE, userForSession } from './auth.ts';
+import type { Config } from './config.ts';
+import type { DB } from './db.ts';
+import { HttpError } from './lib/http.ts';
+import { accountRoutes } from './routes/account.ts';
+import { adminRoutes } from './routes/admin.ts';
+import { bookingRoutes } from './routes/bookings.ts';
+import { driverRoutes } from './routes/driver.ts';
+
+export interface Ctx {
+  db: DB;
+  config: Config;
+}
+
+export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}) {
+  const app = Fastify({
+    logger: opts.logger ?? true,
+    trustProxy: true, // behind Caddy
+    bodyLimit: 64 * 1024,
+  });
+
+  await app.register(cookie);
+
+  app.decorateRequest('user', null);
+  app.addHook('onRequest', async (request) => {
+    const token = request.cookies[SESSION_COOKIE];
+    request.user = token ? userForSession(ctx.db, token) : null;
+  });
+
+  app.setErrorHandler((error: FastifyError, request, reply) => {
+    if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: error.message });
+    // Fastify's own client errors (bad JSON, body too large, …) are safe to echo.
+    if (error.statusCode && error.statusCode < 500) return reply.code(error.statusCode).send({ error: error.message });
+    request.log.error(error);
+    return reply.code(500).send({ error: 'Something went wrong. Please try again.' });
+  });
+
+  await app.register(
+    async (api) => {
+      api.get('/health', async () => ({ ok: true }));
+      accountRoutes(api, ctx);
+      bookingRoutes(api, ctx);
+      driverRoutes(api, ctx);
+      adminRoutes(api, ctx);
+    },
+    { prefix: '/api' },
+  );
+
+  return app;
+}

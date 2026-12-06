@@ -1,0 +1,9 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "api", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:api"], "port": 3000 },
+    { "name": "customer", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:customer"], "port": 5173 },
+    { "name": "driver", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:driver"], "port": 5174 },
+    { "name": "admin", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:admin"], "port": 5175 }
+  ]
+}

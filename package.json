@@ -1,0 +1,21 @@
+{
+  "name": "driving-app",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @app/api",
+    "dev:customer": "npm run dev -w @app/customer",
+    "dev:driver": "npm run dev -w @app/driver",
+    "dev:admin": "npm run dev -w @app/admin",
+    "build": "npm run build -w @app/customer -w @app/driver -w @app/admin",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test -w @app/api"
+  }
+}
