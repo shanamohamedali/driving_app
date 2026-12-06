@@ -1,6 +1,34 @@
 # /etc/caddy/Caddyfile — replace example.com with your domain.
 # Caddy fetches and renews HTTPS certificates automatically (PWAs, geolocation
-# and Razorpay webhooks all need HTTPS). Point the three DNS A records at the VPS first.
+# and Razorpay webhooks all need HTTPS). Point the DNS A records (example.com,
+# www, app, driver, admin) at the VPS first.
+
+# Public website: plain HTML pages. Real 404s (no single-page fallback) so Google
+# indexes only pages that exist. /api is proxied for live prices and the driver application form.
+example.com {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+	handle {
+		root * /opt/driving-app/apps/web/dist
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages path *.html /
+		header @pages Cache-Control "no-cache"
+		try_files {path} {path}.html
+		file_server
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+www.example.com {
+	redir https://example.com{uri} permanent
+}
 
 (app) {
 	encode zstd gzip
@@ -36,6 +64,6 @@ driver.example.com {
 	import app /opt/driving-app/apps/driver/dist
 }
 
-ops.example.com {
+admin.example.com {
 	import app /opt/driving-app/apps/admin/dist
 }

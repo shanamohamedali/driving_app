@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { BOOKING_STATUSES } from '@app/shared';
+import { APPLICATION_STATUSES, BOOKING_STATUSES, type ApplicationStatus, type DriverApplication } from '@app/shared';
 import type { Ctx } from '../app.ts';
 import { currentUser, requireRole } from '../auth.ts';
 import { now, tx, type Row } from '../db.ts';
 import { BOOKING_SELECT, getBookingRow, toBooking, transition } from '../lib/bookings.ts';
+import { createDriver } from '../lib/drivers.ts';
 import { HttpError, parse } from '../lib/http.ts';
 import { getPricingRules } from '../lib/pricing.ts';
 import { phoneSchema } from './account.ts';
@@ -130,33 +131,7 @@ export function adminRoutes(app: FastifyInstance, { db }: Ctx) {
       z.object({ email: z.email(), name: z.string().trim().min(1).max(80), phone: phoneSchema, ...driverFlags }),
       request.body,
     );
-    const email = body.email.toLowerCase();
-    const userId = tx(db, () => {
-      const existing = db.prepare('SELECT id, role FROM users WHERE email = ?').get(email) as Row | undefined;
-      let id: string;
-      if (existing) {
-        if (existing.role !== 'customer') throw new HttpError(409, `${email} is already a ${String(existing.role)}`);
-        const open = db
-          .prepare(`SELECT 1 FROM bookings WHERE customer_id = ? AND status IN ('searching', 'assigned', 'in_progress')`)
-          .get(String(existing.id));
-        if (open) throw new HttpError(409, `${email} has open bookings as a customer`);
-        id = String(existing.id);
-        db.prepare(`UPDATE users SET role = 'driver', name = ?, phone = ? WHERE id = ?`).run(body.name, body.phone, id);
-      } else {
-        id = randomUUID();
-        db.prepare(`INSERT INTO users (id, role, email, name, phone, created_at) VALUES (?, 'driver', ?, ?, ?, ?)`).run(
-          id,
-          email,
-          body.name,
-          body.phone,
-          now(),
-        );
-      }
-      db.prepare(
-        `INSERT INTO driver_profiles (user_id, approved, can_drive_manual, can_drive_automatic, notes) VALUES (?, ?, ?, ?, ?)`,
-      ).run(id, body.approved ? 1 : 0, body.canDriveManual === false ? 0 : 1, body.canDriveAutomatic === false ? 0 : 1, body.notes ?? null);
-      return id;
-    });
+    const userId = createDriver(db, body);
     return toDriverProfile(db.prepare(`${DRIVER_PROFILE_SELECT} WHERE p.user_id = ?`).get(userId) as Row);
   });
 
@@ -177,6 +152,94 @@ export function adminRoutes(app: FastifyInstance, { db }: Ctx) {
       .run(bit(body.approved), bit(body.canDriveManual), bit(body.canDriveAutomatic), body.notes ?? null, bit(body.approved), id);
     if (result.changes === 0) throw new HttpError(404, 'Driver not found');
     return toDriverProfile(db.prepare(`${DRIVER_PROFILE_SELECT} WHERE p.user_id = ?`).get(id) as Row);
+  });
+
+  // ---- Driver applications (from the public website) ----
+
+  const toApplication = (r: Row): DriverApplication => ({
+    id: String(r.id),
+    name: String(r.name),
+    phone: String(r.phone),
+    email: r.email == null ? null : String(r.email),
+    district: r.district as DriverApplication['district'],
+    yearsDriving: Number(r.years_driving),
+    canDriveManual: r.can_drive_manual === 1,
+    canDriveAutomatic: r.can_drive_automatic === 1,
+    heardFrom: r.heard_from == null ? null : String(r.heard_from),
+    status: r.status as ApplicationStatus,
+    adminNotes: r.admin_notes == null ? null : String(r.admin_notes),
+    driverUserId: r.driver_user_id == null ? null : String(r.driver_user_id),
+    createdAt: String(r.created_at),
+  });
+
+  const getApplication = (id: string): Row => {
+    const row = db.prepare('SELECT * FROM driver_applications WHERE id = ?').get(id) as Row | undefined;
+    if (!row) throw new HttpError(404, 'Application not found');
+    return row;
+  };
+
+  app.get('/admin/driver-applications', adminOnly, async (request) => {
+    const { status } = parse(z.object({ status: z.enum(APPLICATION_STATUSES).optional() }), request.query);
+    const rows = (
+      status
+        ? db.prepare('SELECT * FROM driver_applications WHERE status = ? ORDER BY created_at DESC LIMIT 200').all(status)
+        : db
+            .prepare(
+              `SELECT * FROM driver_applications
+               ORDER BY CASE status WHEN 'new' THEN 0 WHEN 'contacted' THEN 1 ELSE 2 END, created_at DESC LIMIT 200`,
+            )
+            .all()
+    ) as Row[];
+    return rows.map(toApplication);
+  });
+
+  /** Track progress: mark contacted or rejected, and keep notes from the call. */
+  app.patch('/admin/driver-applications/:id', adminOnly, async (request) => {
+    const { id } = parse(idParam, request.params);
+    const body = parse(
+      z.object({ status: z.enum(['new', 'contacted', 'rejected']).optional(), adminNotes: z.string().max(2000).optional() }),
+      request.body,
+    );
+    const row = getApplication(id);
+    if (row.status === 'approved') throw new HttpError(409, 'This application is already approved');
+    db.prepare(
+      'UPDATE driver_applications SET status = COALESCE(?, status), admin_notes = COALESCE(?, admin_notes), updated_at = ? WHERE id = ?',
+    ).run(body.status ?? null, body.adminNotes ?? null, now(), id);
+    return toApplication(getApplication(id));
+  });
+
+  /**
+   * Approve after checking documents in person: creates an approved driver account.
+   * The driver signs in to the driver app with this email.
+   */
+  app.post('/admin/driver-applications/:id/approve', adminOnly, async (request) => {
+    const { id } = parse(idParam, request.params);
+    const body = parse(z.object({ email: z.email('Enter the email the driver will sign in with').optional() }), request.body);
+    const application = tx(db, () => {
+      const row = getApplication(id);
+      if (row.status === 'approved') throw new HttpError(409, 'This application is already approved');
+      const email = body.email ?? (row.email == null ? null : String(row.email));
+      if (!email) throw new HttpError(400, 'Enter the email the driver will sign in with');
+      const userId = createDriver(db, {
+        email,
+        name: String(row.name),
+        phone: String(row.phone),
+        approved: true,
+        canDriveManual: row.can_drive_manual === 1,
+        canDriveAutomatic: row.can_drive_automatic === 1,
+        notes: [
+          `Applied online: ${String(row.district)}, ${String(row.years_driving)} years driving.`,
+          row.admin_notes == null ? '' : String(row.admin_notes),
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      });
+      db.prepare(
+        `UPDATE driver_applications SET status = 'approved', email = ?, driver_user_id = ?, updated_at = ? WHERE id = ?`,
+      ).run(email.toLowerCase(), userId, now(), id);
+      return toApplication(getApplication(id));
+    });
+    return application;
   });
 
   // ---- Payouts ----

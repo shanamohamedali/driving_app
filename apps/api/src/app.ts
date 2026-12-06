@@ -8,6 +8,7 @@ import { accountRoutes } from './routes/account.ts';
 import { adminRoutes } from './routes/admin.ts';
 import { bookingRoutes } from './routes/bookings.ts';
 import { driverRoutes } from './routes/driver.ts';
+import { publicRoutes } from './routes/public.ts';
 
 export interface Ctx {
   db: DB;
@@ -40,6 +41,7 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}) {
   await app.register(
     async (api) => {
       api.get('/health', async () => ({ ok: true }));
+      publicRoutes(api, ctx);
       accountRoutes(api, ctx);
       bookingRoutes(api, ctx);
       driverRoutes(api, ctx);

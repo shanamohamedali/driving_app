@@ -56,31 +56,31 @@ test('full booking lifecycle', async () => {
     make: 'Hyundai',
     model: 'Creta',
     transmission: 'automatic',
-    registrationNumber: 'ka-01-ab-1234',
+    registrationNumber: 'kl-07-ab-1234',
   })).body;
-  assert.equal(car.registrationNumber, 'KA01AB1234');
+  assert.equal(car.registrationNumber, 'KL07AB1234');
 
   const estimate = await call(customer, 'POST', '/bookings/estimate', { estimatedMinutes: 180 });
   assert.equal(estimate.status, 200);
   assert.equal(estimate.body.commissionPaise, undefined, 'customers must not see commission');
   assert.equal((await call(customer, 'POST', '/bookings/estimate', { estimatedMinutes: 90 })).status, 400, 'whole hours only');
 
-  // Bengaluru only: a pickup in Mysuru (~140 km away) is refused.
+  // Kerala only: a pickup in Bengaluru is refused.
   const outside = await call(customer, 'POST', '/bookings', {
-    carId: car.id,
-    pickupAddress: 'Sayyaji Rao Road, Mysuru',
-    pickupLat: 12.3051,
-    pickupLng: 76.6551,
-    estimatedMinutes: 120,
-  });
-  assert.equal(outside.status, 400);
-  assert.match(outside.body.error, /Bengaluru/);
-
-  const created = await call<Booking>(customer, 'POST', '/bookings', {
     carId: car.id,
     pickupAddress: '12th Main, Indiranagar, Bengaluru',
     pickupLat: 12.9719,
     pickupLng: 77.6412,
+    estimatedMinutes: 120,
+  });
+  assert.equal(outside.status, 400);
+  assert.match(outside.body.error, /Kerala/);
+
+  const created = await call<Booking>(customer, 'POST', '/bookings', {
+    carId: car.id,
+    pickupAddress: 'Near Lulu Mall, Edappally, Kochi',
+    pickupLat: 10.0261,
+    pickupLng: 76.3083,
     estimatedMinutes: 180,
   });
   assert.equal(created.status, 200, JSON.stringify(created.body));
@@ -91,9 +91,9 @@ test('full booking lifecycle', async () => {
   // A second instant booking while one is open is refused.
   const dup = await call(customer, 'POST', '/bookings', {
     carId: car.id,
-    pickupAddress: '12th Main, Indiranagar, Bengaluru',
-    pickupLat: 12.9719,
-    pickupLng: 77.6412,
+    pickupAddress: 'Near Lulu Mall, Edappally, Kochi',
+    pickupLat: 10.0261,
+    pickupLng: 76.3083,
     estimatedMinutes: 120,
   });
   assert.equal(dup.status, 409);
@@ -103,7 +103,7 @@ test('full booking lifecycle', async () => {
   const arun = await login('arun@example.com', 'Arun');
   assert.equal((await call(ravi, 'GET', '/me')).body.role, 'driver');
   for (const d of [ravi, arun]) {
-    assert.equal((await call(d, 'PUT', '/driver/status', { online: true, lat: 12.9784, lng: 77.6408 })).status, 200);
+    assert.equal((await call(d, 'PUT', '/driver/status', { online: true, lat: 10.0159, lng: 76.3419 })).status, 200);
   }
   const requests = await call<Booking[]>(ravi, 'GET', '/driver/requests');
   assert.equal(requests.body.length, 1);
@@ -153,12 +153,12 @@ test('admin can reassign a booking', async () => {
   const admin = await login('admin@example.com', 'Ops');
   const customer = await login('meera@example.com', 'Meera');
   await call(customer, 'PATCH', '/me', { phone: '9000000001' });
-  const car = (await call<Car>(customer, 'POST', '/cars', { make: 'Maruti', model: 'Swift', transmission: 'manual', registrationNumber: 'KA05MN4321' })).body;
+  const car = (await call<Car>(customer, 'POST', '/cars', { make: 'Maruti', model: 'Swift', transmission: 'manual', registrationNumber: 'KL08MN4321' })).body;
   const booking = (await call<Booking>(customer, 'POST', '/bookings', {
     carId: car.id,
-    pickupAddress: 'HSR Layout Sector 2, Bengaluru',
-    pickupLat: 12.9116,
-    pickupLng: 77.6474,
+    pickupAddress: 'Round South, Thrissur',
+    pickupLat: 10.5276,
+    pickupLng: 76.2144,
     estimatedMinutes: 120,
   })).body;
   const drivers = (await call<{ userId: string; name: string }[]>(admin, 'GET', '/admin/drivers')).body;

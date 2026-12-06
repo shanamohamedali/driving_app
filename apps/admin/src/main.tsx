@@ -8,7 +8,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SignInGate
       role="admin"
-      appName="Drive Ops"
+      appName="Drive Admin"
       googleClientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}
       devLogin={import.meta.env.DEV}
     >

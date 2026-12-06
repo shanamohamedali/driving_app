@@ -15,8 +15,8 @@ import { api, usePoll, useSession } from '@app/shared/web';
 
 type Tab = 'book' | 'bookings' | 'cars';
 
-/** Indiranagar, Bengaluru. Dev builds only, for testing from outside the service area. */
-const DEV_SAMPLE_LOCATION = { lat: 12.9719, lng: 77.6412 };
+/** Edappally, Kochi. Dev builds only, for testing from outside the service area. */
+const DEV_SAMPLE_LOCATION = { lat: 10.0261, lng: 76.3083 };
 
 export function App() {
   const { me, logout } = useSession();
@@ -121,7 +121,7 @@ function BookForm({ onBooked, onNeedCar }: { onBooked: () => void; onNeedCar: ()
         const here = { lat: p.coords.latitude, lng: p.coords.longitude };
         if (!isInServiceArea(here.lat, here.lng)) {
           setCoords(null);
-          return setError(`Sorry, we only serve ${SERVICE_AREA.city} for now`);
+          return setError(`Sorry, we only serve ${SERVICE_AREA.name} for now`);
         }
         setError(null);
         setCoords(here);
@@ -169,7 +169,7 @@ function BookForm({ onBooked, onNeedCar }: { onBooked: () => void; onNeedCar: ()
     >
       <h2>Book a driver by the hour</h2>
       <span className="muted">
-        Now serving {SERVICE_AREA.city}. Your driver drives your car and brings you back. Pay online when the trip ends.
+        Now serving {SERVICE_AREA.name}. Your driver drives your car and brings you back. Pay online when the trip ends.
       </span>
       <label>
         Car
@@ -190,9 +190,9 @@ function BookForm({ onBooked, onNeedCar }: { onBooked: () => void; onNeedCar: ()
           {coords ? 'Location set ✓' : 'Use my current location'}
         </button>
         {import.meta.env.DEV && !coords && (
-          // For testing from outside Bengaluru. Never shown in production builds.
+          // For testing from outside Kerala. Never shown in production builds.
           <button type="button" className="secondary" onClick={() => setCoords(DEV_SAMPLE_LOCATION)}>
-            Use sample Bengaluru location (dev)
+            Use sample Kochi location (dev)
           </button>
         )}
         {coords && (
@@ -355,7 +355,7 @@ function Cars() {
         </div>
         <input
           required
-          placeholder="Registration number (e.g. KA01AB1234)"
+          placeholder="Registration number (e.g. KL07AB1234)"
           value={form.registrationNumber}
           onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })}
         />

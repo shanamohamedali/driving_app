@@ -2,20 +2,21 @@
 
 An on-demand driver service: customers book a driver to drive **their own car**, the platform matches a driver, and the platform keeps a commission on the fare.
 
-Three web apps share one API:
+A public website and three web apps share one API:
 
 | App | Folder | Dev URL | Who uses it |
 |---|---|---|---|
+| Public website | `apps/web` | http://localhost:5176 | Everyone: company info, services, pricing, "Drive with us" application form, policies |
 | Customer PWA | `apps/customer` | http://localhost:5173 | Customers: add cars, book, track, see the OTP |
 | Driver PWA | `apps/driver` | http://localhost:5174 | Drivers: go online, accept, start with OTP, end, earnings |
-| Ops dashboard | `apps/admin` | http://localhost:5175 | Your team: live bookings, manual assignment, drivers, payouts, pricing |
+| Drive Admin (dashboard) | `apps/admin` | http://localhost:5175 | Your team: live bookings, driver applications, manual assignment, drivers, payouts, pricing |
 | API | `apps/api` | http://localhost:3000/api | Everything above |
 
 Shared types and the booking state machine live in `packages/shared`.
 
 ## Launch scope
 
-- **Bengaluru only.** Pickups must be within 40 km of central Bengaluru, which covers the city and the airport. The API rejects anything outside, and the customer app explains why. The area is `SERVICE_AREA` in `packages/shared/src/index.ts`.
+- **Kerala only.** Pickups must be inside Kerala. The service area is a simplified outline of the state (`SERVICE_AREA` in `packages/shared/src/index.ts`), tested against 16 Kerala towns and 8 nearby places outside it. The API rejects pickups outside, and the customer app explains why.
 - **Hourly bookings only.** The driver drives the customer's car and brings them back. Customers book 1–12 whole hours. The final fare uses the actual trip time, with extra time billed in blocks you set in the dashboard. No one-way or outstation trips.
 - **No cash.** A booking is marked paid only by a verified online payment (Razorpay, not built yet). Admins can't mark a booking paid by hand; they can only waive a fare.
 - **Trip-start OTP.** The customer app shows a 4-digit code once a driver is assigned. The customer reads it to the driver, who enters it to start the trip. Drivers never see the code.
@@ -49,22 +50,36 @@ npm run dev:driver
 ```powershell
 npm run dev:admin
 ```
+```powershell
+npm run dev:web
+```
 
 With `DEV_LOGIN=1` (the default in `.env.example`), each app shows a **Dev login** form, so you can sign in as any email without setting up Google. To try the whole flow:
 
-1. Open the ops dashboard (5175) and sign in with the email in `ADMIN_EMAILS`. Under **Drivers**, add a driver (for example `driver@test.local`) and tick *Documents verified*.
+1. Open Drive Admin (5175) and sign in with the email in `ADMIN_EMAILS`. Under **Drivers**, add a driver (for example `driver@test.local`) and tick *Documents verified*.
 2. Open the customer app (5173) and sign in as `customer@test.local`. Add your phone number, add a car, then book with **Use my current location**.
 3. Open the driver app (5174) in another browser profile or a private window, so it has its own session. Sign in as `driver@test.local`, **Go online**, and accept the request.
 4. Read the 4-digit code from the customer app, **Start trip** in the driver app, then **End trip**.
 5. Back in the dashboard: the completed booking shows as unpaid until Razorpay is added (you can waive it), and you can record a payout under **Payouts**.
 
-Testing from outside Bengaluru? Dev builds only: the customer app shows a **Use sample Bengaluru location** button, and the driver app uses a sample Bengaluru position when your real one is outside the service area. Production builds use real GPS only.
+Testing from outside Kerala? Dev builds only: the customer app shows a **Use sample Kochi location** button, and the driver app uses a sample Kochi position when your real one is outside the service area. Production builds use real GPS only.
 
 ```powershell
-npm test          # API tests: pricing rules plus the full booking lifecycle
+npm test          # API tests: pricing, Kerala service area, booking lifecycle, driver applications
 npm run typecheck
-npm run build     # builds the three web apps into apps/*/dist
+npm run build     # builds the website and the three apps into apps/*/dist
 ```
+
+## Public website (`apps/web`)
+
+Plain HTML pages (good for Google and fast on cheap phones), built with Vite. No React.
+
+- **Pages:** home (`index.html`), drive with us (`drivers.html`), about and contact (`about.html`), and draft **terms**, **privacy** and **refunds** policies. Razorpay asks for those policy pages before activating payments.
+- **Your details live in one file:** `apps/web/site.config.ts`. Every value marked `PLACEHOLDER` is made up: brand name, company name, domain, phone, WhatsApp, email, address, support hours, grievance officer, driver requirements and production app URLs. Pages use them as `{{key}}`; shared header and footer are in `apps/web/partials/`.
+- **Prices are live:** the pricing section reads `/api/public/pricing`, so it always matches what you set in Drive Admin. The page has fallback prices if the API is down.
+- **Driver applications:** the "Drive with us" form posts to `/api/public/driver-applications` (rate-limited to 5 per connection per hour, with a hidden field that catches bots). Applications appear in Drive Admin under **Applications**: call the applicant, check documents in person, then **Approve as driver** to create their account. The form deliberately doesn't collect Aadhaar numbers or document scans.
+- **Policies are drafts.** Each shows a "Draft for review" notice (`partials/draft-notice.html`). Have a lawyer review them, then remove the notice.
+- **Also replace** `example.com` in `apps/web/public/robots.txt` and `sitemap.xml`.
 
 ### Google sign-in
 
@@ -140,7 +155,7 @@ systemctl reload caddy
 
 ## Not built yet (suggested order)
 
-1. **Razorpay**: create an Order when the trip ends, open Checkout in the customer app, verify the signature on the server, and treat the `payment.captured` webhook as the final word. The `payments` table is already in the schema. Activation needs Terms, Privacy, Refund and Contact pages on your site.
+1. **Razorpay**: create an Order when the trip ends, open Checkout in the customer app, verify the signature on the server, and treat the `payment.captured` webhook as the final word. The `payments` table is already in the schema. Activation needs Terms, Privacy, Refund and Contact pages: drafts are now on the public website, pending your details and a lawyer's review.
 2. **Car photos at trip start and end**, to settle damage disputes. This needs file upload and storage.
 3. **Live updates and push notifications**: replace the 10-second polling with Socket.IO, and add Web Push so drivers hear about new requests. On iOS, web push only works once the PWA is added to the home screen, and a PWA can't track location in the background. Recruit Android drivers first, and plan for the driver app to be the first native app.
 4. **Phone OTP login** for drivers, and phone verification for customers.

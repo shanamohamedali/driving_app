@@ -62,7 +62,7 @@ export function bookingRoutes(app: FastifyInstance, { db }: Ctx) {
     );
     if (!user.phone) throw new HttpError(400, 'Add your phone number before booking, so your driver can reach you');
     if (!isInServiceArea(body.pickupLat, body.pickupLng)) {
-      throw new HttpError(400, `Sorry, we only serve ${SERVICE_AREA.city} for now`);
+      throw new HttpError(400, `Sorry, we only serve ${SERVICE_AREA.name} for now`);
     }
     const start = tripStart(body.scheduledAt);
 

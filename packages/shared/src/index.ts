@@ -2,14 +2,22 @@
 // Keep this file free of Node- or browser-only imports.
 
 /**
- * Where we take bookings. Launch city only: a circle around central Bengaluru
- * that covers the city and the airport. Replace with per-city polygons when expanding.
+ * Where we take bookings: the state of Kerala, as a simplified outline
+ * (lat, lng pairs, clockwise from the northern tip). It follows the
+ * coast a little out to sea and the border with Karnataka and Tamil Nadu
+ * to within a few km, which is enough to accept or refuse a pickup.
  */
 export const SERVICE_AREA = {
-  city: 'Bengaluru',
-  centerLat: 12.9716,
-  centerLng: 77.5946,
-  radiusKm: 40,
+  name: 'Kerala',
+  polygon: [
+    // Coast, north to south
+    [12.79, 74.78], [12.5, 74.9], [12.0, 75.1], [11.75, 75.37], [11.25, 75.67], [10.85, 75.82],
+    [10.5, 75.94], [10.0, 76.12], [9.5, 76.22], [9.0, 76.42], [8.5, 76.82], [8.28, 77.0],
+    // Border with Tamil Nadu and Karnataka, south to north
+    [8.4, 77.25], [8.6, 77.2], [8.9, 77.2], [9.3, 77.25], [9.6, 77.2], [9.9, 77.25], [10.2, 77.25],
+    [10.45, 76.95], [10.65, 76.85], [10.85, 76.85], [11.05, 76.7], [11.25, 76.55], [11.45, 76.4],
+    [11.6, 76.45], [11.85, 76.1], [12.05, 75.8], [12.3, 75.55], [12.6, 75.25],
+  ] as ReadonlyArray<readonly [number, number]>,
 } as const;
 
 /** Bookings are hourly (round trip within the city) in whole hours. */
@@ -27,8 +35,16 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
 }
 
+/** Ray-casting point-in-polygon test against SERVICE_AREA. */
 export function isInServiceArea(lat: number, lng: number): boolean {
-  return haversineKm(SERVICE_AREA.centerLat, SERVICE_AREA.centerLng, lat, lng) <= SERVICE_AREA.radiusKm;
+  const poly = SERVICE_AREA.polygon;
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [latI, lngI] = poly[i]!;
+    const [latJ, lngJ] = poly[j]!;
+    if (latI > lat !== latJ > lat && lng < ((lngJ - lngI) * (lat - latI)) / (latJ - latI) + lngI) inside = !inside;
+  }
+  return inside;
 }
 
 export const ROLES = ['customer', 'driver', 'admin'] as const;
@@ -145,6 +161,47 @@ export interface DriverProfile {
   lastLng: number | null;
   lastSeenAt: string | null;
 }
+
+export const KERALA_DISTRICTS = [
+  'Thiruvananthapuram',
+  'Kollam',
+  'Pathanamthitta',
+  'Alappuzha',
+  'Kottayam',
+  'Idukki',
+  'Ernakulam',
+  'Thrissur',
+  'Palakkad',
+  'Malappuram',
+  'Kozhikode',
+  'Wayanad',
+  'Kannur',
+  'Kasaragod',
+] as const;
+export type KeralaDistrict = (typeof KERALA_DISTRICTS)[number];
+
+export const APPLICATION_STATUSES = ['new', 'contacted', 'approved', 'rejected'] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+/** Someone who applied on the public website to drive with us. */
+export interface DriverApplication {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  district: KeralaDistrict;
+  yearsDriving: number;
+  canDriveManual: boolean;
+  canDriveAutomatic: boolean;
+  heardFrom: string | null;
+  status: ApplicationStatus;
+  adminNotes: string | null;
+  driverUserId: string | null;
+  createdAt: string;
+}
+
+/** Prices as shown on the public website (no commission). */
+export type PublicPricing = Omit<PricingRules, 'commissionBps'>;
 
 export function formatPaise(paise: number): string {
   return new Intl.NumberFormat('en-IN', {

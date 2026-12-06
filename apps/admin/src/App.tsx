@@ -5,12 +5,15 @@ import {
   STATUS_LABELS,
   type Booking,
   type BookingStatus,
+  type ApplicationStatus,
+  type DriverApplication,
   type DriverProfile,
   type PricingRules,
 } from '@app/shared';
 import { api, usePoll, useSession } from '@app/shared/web';
 
-type Tab = 'bookings' | 'drivers' | 'payouts' | 'pricing';
+const TABS = ['bookings', 'applications', 'drivers', 'payouts', 'pricing'] as const;
+type Tab = (typeof TABS)[number];
 /** Instant bookings nobody has accepted after this long need a human. */
 const STALE_SEARCH_MS = 2 * 60_000;
 
@@ -23,9 +26,9 @@ export function App() {
     <>
       <header className="bar">
         <div className="row">
-          <strong>Drive Ops</strong>
+          <strong>Drive Admin</strong>
           <nav className="tabs">
-            {(['bookings', 'drivers', 'payouts', 'pricing'] as const).map((t) => (
+            {TABS.map((t) => (
               <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>
                 {t[0]!.toUpperCase() + t.slice(1)}
               </button>
@@ -41,6 +44,7 @@ export function App() {
       </header>
       <main className="page wide stack">
         {tab === 'bookings' && <Bookings />}
+        {tab === 'applications' && <Applications />}
         {tab === 'drivers' && <Drivers />}
         {tab === 'payouts' && <Payouts />}
         {tab === 'pricing' && <Pricing />}
@@ -198,6 +202,123 @@ function AssignDriver({
       <button disabled={!driverId} onClick={() => onAssign(driverId)}>
         Assign
       </button>
+    </div>
+  );
+}
+
+const APPLICATION_LABELS: Record<ApplicationStatus, string> = {
+  new: 'New',
+  contacted: 'Contacted',
+  approved: 'Approved',
+  rejected: 'Rejected',
+};
+
+/** Applications from the public "Drive with us" page. Call, check documents in person, then approve. */
+function Applications() {
+  const { data, error, refresh } = usePoll(() => api<DriverApplication[]>('/admin/driver-applications'), 30_000);
+  const open = data?.filter((a) => a.status === 'new' || a.status === 'contacted') ?? [];
+  const closed = data?.filter((a) => a.status === 'approved' || a.status === 'rejected') ?? [];
+
+  return (
+    <section className="stack">
+      <h2>Driver applications</h2>
+      <p className="muted">
+        From the website's "Drive with us" form. Call the applicant, check their licence and police verification in person, then
+        approve to create their driver account.
+      </p>
+      {error && <p className="error">{error}</p>}
+      {data && open.length === 0 && <p className="muted">No open applications.</p>}
+      {open.map((a) => (
+        <ApplicationCard key={a.id} application={a} onChange={refresh} />
+      ))}
+      {closed.length > 0 && (
+        <details>
+          <summary className="muted">Approved and rejected ({closed.length})</summary>
+          <table>
+            <tbody>
+              {closed.map((a) => (
+                <tr key={a.id}>
+                  <td>{a.name}</td>
+                  <td>{a.phone}</td>
+                  <td>{a.district}</td>
+                  <td>{APPLICATION_LABELS[a.status]}</td>
+                  <td className="muted">{new Date(a.createdAt).toLocaleDateString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+    </section>
+  );
+}
+
+function ApplicationCard({ application: a, onChange }: { application: DriverApplication; onChange: () => void }) {
+  const [notes, setNotes] = useState(a.adminNotes ?? '');
+  const [email, setEmail] = useState(a.email ?? '');
+  const [message, setMessage] = useState<string | null>(null);
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setMessage(null);
+    try {
+      await fn();
+      onChange();
+    } catch (e) {
+      setMessage(errorText(e));
+    }
+  };
+  const update = (body: { status?: ApplicationStatus; adminNotes?: string }) =>
+    run(() => api(`/admin/driver-applications/${a.id}`, { method: 'PATCH', body }));
+
+  return (
+    <div className="card stack">
+      <div className="row spread">
+        <strong>{a.name}</strong>
+        <span className={`badge ${a.status === 'new' ? 'searching' : 'assigned'}`}>{APPLICATION_LABELS[a.status]}</span>
+      </div>
+      <div className="row">
+        <a href={`tel:${a.phone}`}>{a.phone}</a>
+        <span className="muted">{a.district}</span>
+        <span className="muted">{a.yearsDriving} years driving</span>
+        <span className="muted">
+          {[a.canDriveManual && 'Manual', a.canDriveAutomatic && 'Automatic'].filter(Boolean).join(' and ')}
+        </span>
+        {a.heardFrom && <span className="muted">Heard from: {a.heardFrom}</span>}
+        <span className="muted">Applied {new Date(a.createdAt).toLocaleString()}</span>
+      </div>
+      <label>
+        Notes from your call
+        <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== (a.adminNotes ?? '') && update({ adminNotes: notes })} />
+      </label>
+      <div className="row">
+        {a.status === 'new' && (
+          <button className="secondary" onClick={() => update({ status: 'contacted', adminNotes: notes })}>
+            Mark contacted
+          </button>
+        )}
+        <input
+          type="email"
+          placeholder="Email they'll sign in with"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={{ maxWidth: 260 }}
+        />
+        <button
+          disabled={!email}
+          onClick={() =>
+            run(async () => {
+              if (notes !== (a.adminNotes ?? '')) await api(`/admin/driver-applications/${a.id}`, { method: 'PATCH', body: { adminNotes: notes } });
+              await api(`/admin/driver-applications/${a.id}/approve`, { body: { email } });
+            })
+          }
+        >
+          Approve as driver
+        </button>
+        <button className="danger" onClick={() => update({ status: 'rejected', adminNotes: notes })}>
+          Reject
+        </button>
+      </div>
+      {message && <p className="error">{message}</p>}
     </div>
   );
 }

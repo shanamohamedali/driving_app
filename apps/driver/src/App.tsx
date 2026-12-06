@@ -6,8 +6,8 @@ const LOCATION_PUSH_MS = 30_000;
 
 type LatLng = { lat: number; lng: number };
 
-/** Indiranagar, Bengaluru: stands in for GPS in dev builds when testing from outside the city. */
-const DEV_SAMPLE_LOCATION: LatLng = { lat: 12.9784, lng: 77.6408 };
+/** Kakkanad, Kochi: stands in for GPS in dev builds when testing from outside Kerala. */
+const DEV_SAMPLE_LOCATION: LatLng = { lat: 10.0159, lng: 76.3419 };
 const devAdjust = (pos: LatLng): LatLng =>
   import.meta.env.DEV && !isInServiceArea(pos.lat, pos.lng) ? DEV_SAMPLE_LOCATION : pos;
 

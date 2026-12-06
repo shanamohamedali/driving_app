@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include head -->
+    <title>Privacy policy | {{brand}}</title>
+    <meta name="description" content="How {{brand}} collects, uses and protects your personal data." />
+  </head>
+  <body>
+    <!-- @include header -->
+
+    <main id="main">
+      <section class="page-intro">
+        <div class="wrap">
+          <h1>Privacy policy</h1>
+          <p class="muted">Last updated: {{year}}</p>
+        </div>
+      </section>
+
+      <section class="section section-tight">
+        <div class="wrap prose legal">
+          <!-- @include draft-notice -->
+
+          <p>
+            This policy explains what personal data {{legalName}} ("we") collects through {{brand}}, why, and the choices you have. We
+            process personal data in line with India's Digital Personal Data Protection Act, 2023.
+          </p>
+
+          <h2>What we collect</h2>
+          <h3>If you book drivers</h3>
+          <ul>
+            <li>Your name, email address and profile photo from your Google sign-in;</li>
+            <li>your mobile number;</li>
+            <li>your vehicles' make, model, transmission and registration number;</li>
+            <li>pickup addresses and the location you share when booking;</li>
+            <li>booking history, fares and payment status. Card and bank details are handled by our payment provider, not stored by us.</li>
+          </ul>
+          <h3>If you apply to drive</h3>
+          <ul>
+            <li>Your name, mobile number, email (if you give it), district, driving experience and how you heard about us;</li>
+            <li>if you become a driver: your location while you are online in the driver app, trips and earnings.</li>
+          </ul>
+          <p>We do not collect Aadhaar numbers or document scans through the website.</p>
+
+          <h2>Why we use it</h2>
+          <ul>
+            <li>To match you with a driver and run the trip;</li>
+            <li>to calculate fares, take payments and pay drivers;</li>
+            <li>to contact you about bookings or your driver application;</li>
+            <li>for safety, support and resolving disputes, including keeping a record of each booking's status changes;</li>
+            <li>to meet legal and tax obligations.</li>
+          </ul>
+
+          <h2>Who we share it with</h2>
+          <ul>
+            <li>Your assigned driver sees your name, phone number, pickup address and vehicle details, from when they accept the trip.</li>
+            <li>Your customer sees your name, photo and phone number, if you are the driver.</li>
+            <li>Our payment provider processes payments.</li>
+            <li>Authorities, where the law requires it.</li>
+          </ul>
+          <p>We don't sell personal data.</p>
+
+          <h2>How long we keep it</h2>
+          <!-- PLACEHOLDER: confirm retention periods with your accountant / lawyer. -->
+          <p>
+            We keep booking and payment records for as long as tax and accounting law requires. Driver applications that don't go
+            ahead are deleted after 12 months. You can ask us to delete your account at any time; we'll delete what we don't have to
+            keep by law.
+          </p>
+
+          <h2>Your rights</h2>
+          <p>
+            You can ask to see, correct or delete your personal data, withdraw consent, or nominate someone to act for you. Contact our
+            grievance officer below. We'll reply within 30 days.
+          </p>
+
+          <h2>Security</h2>
+          <!-- PLACEHOLDER: confirm where your VPS is hosted; change "in India" if it isn't. -->
+          <p>
+            Data is sent over encrypted connections and stored on servers we control in India. Access is limited to staff who need it
+            for their work.
+          </p>
+
+          <h2>Grievance officer</h2>
+          <p>{{grievanceOfficer}}, {{legalName}}, {{address}}. Email <a href="mailto:{{email}}">{{email}}</a>.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- @include footer -->
+  </body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include head -->
+    <title>Drive with {{brand}}: acting driver jobs in Kerala</title>
+    <meta
+      name="description"
+      content="Work as an acting driver in Kerala on your own schedule. Keep {{driverShare}} of every fare, weekly payouts. Apply online in two minutes."
+    />
+    <meta property="og:title" content="Drive with {{brand}}" />
+    <meta property="og:description" content="Acting driver jobs across Kerala. Choose your hours, get paid weekly." />
+  </head>
+  <body>
+    <!-- @include header -->
+
+    <main id="main">
+      <section class="page-intro">
+        <div class="wrap">
+          <h1>Drive with us</h1>
+          <p class="lede">You drive our customers' own cars, on the hours you choose, anywhere in Kerala. Apply below and we'll call you within {{driverCallbackDays}}.</p>
+        </div>
+      </section>
+
+      <section class="section section-tight">
+        <div class="wrap apply-grid">
+          <div class="apply-info">
+            <h2>Why drive with us</h2>
+            <ul class="check-list">
+              <li><strong>Your hours.</strong> Go online in the app when you want work, offline when you don't.</li>
+              <li><strong>Keep {{driverShare}} of every fare.</strong> You see what you'll earn before you accept a trip.</li>
+              <li><strong>Paid every week</strong> to your bank account or UPI.</li>
+              <li><strong>No car needed.</strong> You drive the customer's car, so you have no fuel or vehicle costs.</li>
+            </ul>
+
+            <h2>What you need</h2>
+            <ul class="check-list">
+              <li>{{driverMinAge}} years or older</li>
+              <li>A driving licence held for at least {{driverMinLicenceYears}} years</li>
+              <li>A clean police verification certificate, or willingness to get one (we'll help)</li>
+              <li>A smartphone with internet</li>
+              <li>You live in Kerala and can read Malayalam or English road signs</li>
+            </ul>
+
+            <h2>What happens next</h2>
+            <ol class="next-steps">
+              <li>We call you to talk about your experience and the areas you can cover.</li>
+              <li>You meet us in person with your licence and documents.</li>
+              <li>You get access to the driver app and start taking trips.</li>
+            </ol>
+          </div>
+
+          <form id="apply-form" class="apply-form" novalidate>
+            <h2>Apply to drive</h2>
+            <p class="form-hint">Takes two minutes. Don't send documents here: we'll check them when we meet.</p>
+
+            <label>
+              Full name
+              <input name="name" autocomplete="name" required maxlength="80" />
+            </label>
+            <label>
+              Mobile number
+              <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="94470 12345" required />
+            </label>
+            <label>
+              <span>Email <span class="optional">(optional, for the driver app sign-in)</span></span>
+              <input name="email" type="email" autocomplete="email" />
+            </label>
+            <label>
+              District you live in
+              <select name="district" required>
+                <option value="">Choose your district</option>
+                <option>Thiruvananthapuram</option>
+                <option>Kollam</option>
+                <option>Pathanamthitta</option>
+                <option>Alappuzha</option>
+                <option>Kottayam</option>
+                <option>Idukki</option>
+                <option>Ernakulam</option>
+                <option>Thrissur</option>
+                <option>Palakkad</option>
+                <option>Malappuram</option>
+                <option>Kozhikode</option>
+                <option>Wayanad</option>
+                <option>Kannur</option>
+                <option>Kasaragod</option>
+              </select>
+            </label>
+            <label>
+              Years of driving experience
+              <input name="yearsDriving" type="number" inputmode="numeric" min="0" max="60" required />
+            </label>
+            <fieldset>
+              <legend>Cars you can drive</legend>
+              <label class="inline"><input type="checkbox" name="canDriveManual" checked /> Manual (gear)</label>
+              <label class="inline"><input type="checkbox" name="canDriveAutomatic" /> Automatic</label>
+            </fieldset>
+            <label>
+              <span>How did you hear about us? <span class="optional">(optional)</span></span>
+              <input name="heardFrom" maxlength="100" />
+            </label>
+
+            <!-- Hidden from people; bots tend to fill it in. -->
+            <div class="hp" aria-hidden="true">
+              <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+            </div>
+
+            <label class="inline consent">
+              <input type="checkbox" name="consent" required />
+              <span>I agree to be contacted about my application, and to the <a href="/privacy.html">privacy policy</a>.</span>
+            </label>
+
+            <p class="form-error" role="alert" hidden></p>
+            <button class="button button-primary button-large" type="submit">Send application</button>
+          </form>
+
+          <div id="apply-done" class="apply-form apply-done" hidden tabindex="-1">
+            <h2>Application sent</h2>
+            <p>Thanks, <span data-field="name"></span>. We'll call you on <span data-field="phone"></span> within {{driverCallbackDays}}.</p>
+            <p>Questions in the meantime? Call {{phoneDisplay}} or <a href="https://wa.me/{{whatsapp}}">message us on WhatsApp</a>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- @include footer -->
+    <script type="module" src="/src/apply.ts"></script>
+  </body>
+</html>

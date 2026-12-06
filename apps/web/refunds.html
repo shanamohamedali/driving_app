@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include head -->
+    <title>Cancellations and refunds | {{brand}}</title>
+    <meta name="description" content="How cancellations and refunds work for {{brand}} driver bookings." />
+  </head>
+  <body>
+    <!-- @include header -->
+
+    <main id="main">
+      <section class="page-intro">
+        <div class="wrap">
+          <h1>Cancellations and refunds</h1>
+          <p class="muted">Last updated: {{year}}</p>
+        </div>
+      </section>
+
+      <section class="section section-tight">
+        <div class="wrap prose legal">
+          <!-- @include draft-notice -->
+
+          <h2>Cancelling a booking</h2>
+          <p>
+            You can cancel free of charge in the app at any time before your trip starts, that is, before you give the driver your
+            4-digit code. Once the trip has started it can't be cancelled; end it early instead and you pay only for the time used
+            (the base fare still applies).
+          </p>
+          <!-- PLACEHOLDER: if you add late-cancellation fees later, describe them here before charging them. -->
+
+          <h2>If we cancel</h2>
+          <p>
+            If we can't find a driver, or a driver can't make it and we can't find a replacement, we'll cancel the booking and tell you
+            in the app. You won't be charged.
+          </p>
+
+          <h2>Payment</h2>
+          <p>You pay online at the end of the trip. You're never charged for a booking that was cancelled before it started.</p>
+
+          <h2>Refunds</h2>
+          <p>
+            If you think you were charged incorrectly, contact us within 7 days of the trip at <a href="mailto:{{email}}">{{email}}</a> or
+            {{phoneDisplay}}. If we agree, we'll refund the difference to your original payment method. Refunds usually reach your
+            account within 5 to 7 working days, depending on your bank.
+          </p>
+
+          <h2>Contact</h2>
+          <p>{{legalName}}, {{address}}.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- @include footer -->
+  </body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include head -->
+    <title>About and contact | {{brand}}</title>
+    <meta name="description" content="{{brand}} provides verified acting drivers by the hour across Kerala. Contact us by phone, WhatsApp or email." />
+  </head>
+  <body>
+    <!-- @include header -->
+
+    <main id="main">
+      <section class="page-intro">
+        <div class="wrap">
+          <h1>About us</h1>
+        </div>
+      </section>
+
+      <section class="section section-tight">
+        <div class="wrap about-grid">
+          <div class="prose">
+            <!-- PLACEHOLDER: replace with your own story. -->
+            <p>
+              {{brand}} started with a simple idea: plenty of people in Kerala own a car but can't always drive it. After a late
+              function, on the way to a hospital appointment, when parents no longer drive, or on a day too long to spend behind
+              the wheel.
+            </p>
+            <p>
+              Hiring a driver used to mean calling around and hoping someone reliable was free. We match you with a verified driver
+              in a few minutes, show you the price up front, and handle payment in the app, so you only have to say where you're
+              going.
+            </p>
+            <p>Every driver on {{brand}} has met our team in person and had their licence and police verification checked.</p>
+          </div>
+
+          <div class="contact-card">
+            <h2>Contact</h2>
+            <dl class="contact-list">
+              <div>
+                <dt>Phone</dt>
+                <dd><a href="tel:{{phoneHref}}">{{phoneDisplay}}</a></dd>
+              </div>
+              <div>
+                <dt>WhatsApp</dt>
+                <dd><a href="https://wa.me/{{whatsapp}}">Message us</a></dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd><a href="mailto:{{email}}">{{email}}</a></dd>
+              </div>
+              <div>
+                <dt>Hours</dt>
+                <dd>{{supportHours}}</dd>
+              </div>
+              <div>
+                <dt>Office</dt>
+                <dd>{{legalName}}<br />{{address}}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- @include footer -->
+  </body>
+</html>
