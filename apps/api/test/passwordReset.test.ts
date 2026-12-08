@@ -105,7 +105,7 @@ test('a verified password survives approval as a driver; an unverified one does 
 
 test('without an email sender, reset says it is unavailable instead of pretending', async () => {
   const offDb = openDb(':memory:');
-  const offApp = await buildApp({ db: offDb, config: { ...config, mailTransport: null } }, { logger: false });
+  const offApp = await buildApp({ db: offDb, config: { ...config, mail: null } }, { logger: false });
   try {
     const cfg = await offApp.inject({ method: 'GET', url: '/api/auth/config' });
     assert.equal(cfg.json().passwordReset, false);

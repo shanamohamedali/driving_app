@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import type { MailTransport } from './lib/mailer.ts';
+import { mailSettingsFromEnv, type MailSettings } from './lib/mailer.ts';
 
 export interface Config {
   isProduction: boolean;
@@ -12,7 +12,7 @@ export interface Config {
   devLogin: boolean;
   driverRadiusKm: number;
   /** How emails (password reset codes) go out. null: password reset is switched off. */
-  mailTransport: MailTransport | null;
+  mail: MailSettings | null;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -20,8 +20,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const devLogin = env.DEV_LOGIN === '1';
   if (isProduction && devLogin) throw new Error('DEV_LOGIN must not be enabled when NODE_ENV=production');
   // Development logs emails by default; production sends none until MAIL_TRANSPORT is set.
-  const mailTransport = env.MAIL_TRANSPORT || (isProduction ? '' : 'log');
-  if (mailTransport && mailTransport !== 'log') throw new Error(`Unknown MAIL_TRANSPORT "${mailTransport}" (supported: log)`);
+  const mail = mailSettingsFromEnv(env, isProduction);
 
   return {
     isProduction,
@@ -39,6 +38,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     ),
     devLogin,
     driverRadiusKm: Number(env.DRIVER_RADIUS_KM ?? 10),
-    mailTransport: mailTransport ? 'log' : null,
+    mail,
   };
 }

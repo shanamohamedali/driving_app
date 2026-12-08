@@ -30,7 +30,7 @@ export const phoneSchema = z
   .transform((s) => `+91${s.slice(-10)}`);
 
 export function accountRoutes(app: FastifyInstance, { db, config, mailer: givenMailer }: Ctx) {
-  const mailer = givenMailer !== undefined ? givenMailer : createMailer(config.mailTransport, app.log);
+  const mailer = givenMailer !== undefined ? givenMailer : createMailer(config.mail, app.log);
   const google = new OAuth2Client();
 
   const startSession = (request: FastifyRequest, reply: FastifyReply, userId: string) => {
@@ -142,7 +142,9 @@ export function accountRoutes(app: FastifyInstance, { db, config, mailer: givenM
          ON CONFLICT (email) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at,
            attempts = 0, created_at = excluded.created_at`,
       ).run(email, hashCode(email, code).toString('hex'), new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(), now());
-      await mailer({
+      // Sent without waiting: answering only after the mail server has would take longer for real
+      // accounts, which would give away who has one. A failure goes to the log.
+      mailer({
         to: email,
         subject: `Your Povaam code: ${code}`,
         text: [
@@ -151,7 +153,7 @@ export function accountRoutes(app: FastifyInstance, { db, config, mailer: givenM
           `Enter it to set a new password. It works for ${CODE_MINUTES} minutes.`,
           "If you didn't ask for this, ignore this email: your password hasn't changed.",
         ].join('\n'),
-      });
+      }).catch((err: Error) => request.log.error({ to: email, err: err.message }, 'Could not send the code email'));
     }
     return { ok: true };
   });

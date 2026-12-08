@@ -31,7 +31,7 @@ The app runs on a shared course server used by about 15 students. **The server a
 
 The API serves the website at `/`, the apps at `/app/`, `/driver/` and `/admin/`, and itself at `/api/` (see `apps/api/src/frontends.ts`). The Vite production builds use those base paths.
 
-These settings go in `~/.config/driverbooking.env`: `PORT=4002`, `HOST=127.0.0.1`, `NODE_ENV=production`, `DB_PATH`, `GOOGLE_CLIENT_ID` and `ADMIN_EMAILS`. Never set `DEV_LOGIN` there: the API refuses to start with it on in production.
+These settings go in `~/.config/driverbooking.env`: `PORT=4002`, `HOST=127.0.0.1`, `NODE_ENV=production`, `DB_PATH`, `GOOGLE_CLIENT_ID` and `ADMIN_EMAILS`. For password reset emails, also `MAIL_TRANSPORT=smtp`, `SMTP_USER` (the Gmail address) and `SMTP_PASS` (a Gmail app password). The user puts `SMTP_PASS` in themselves; never ask for it or print it. Never set `DEV_LOGIN` there: the API refuses to start with it on in production.
 
 **To update** after pushing to GitHub, run this from the user's computer. The address is in `deploy.md`.
 
