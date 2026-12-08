@@ -1,6 +1,6 @@
 import cookie from '@fastify/cookie';
 import Fastify, { type FastifyError } from 'fastify';
-import { SESSION_COOKIE, userForSession } from './auth.ts';
+import { appFromRequest, sessionCookie, userForSession } from './auth.ts';
 import type { Config } from './config.ts';
 import type { DB } from './db.ts';
 import { registerFrontends } from './frontends.ts';
@@ -27,7 +27,8 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean; frontends?: b
 
   app.decorateRequest('user', null);
   app.addHook('onRequest', async (request) => {
-    const token = request.cookies[SESSION_COOKIE];
+    const appName = appFromRequest(request);
+    const token = appName ? request.cookies[sessionCookie(appName)] : undefined;
     request.user = token ? userForSession(ctx.db, token) : null;
   });
 

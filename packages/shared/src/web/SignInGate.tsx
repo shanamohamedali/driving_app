@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BRAND, type Me, type Role } from '../index.ts';
-import { api, ApiError } from './api.ts';
+import { api, ApiError, setApiApp } from './api.ts';
 
 interface Session {
   me: Me;
@@ -32,6 +32,7 @@ interface AuthConfig {
 
 /** Renders children only for a signed-in user with the given role. */
 export function SignInGate({ role, appName, logo, children }: Props) {
+  setApiApp(role); // before any request below, so each app uses its own session
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [authConfig, setAuthConfig] = useState<AuthConfig | null>(null);
   const [error, setError] = useState<string | null>(null);

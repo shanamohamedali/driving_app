@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
 import { TRANSMISSIONS, type Car } from '@app/shared';
@@ -9,8 +9,10 @@ import {
   currentUser,
   deleteSession,
   getUser,
+  LEGACY_SESSION_COOKIE,
+  requireApp,
   requireRole,
-  SESSION_COOKIE,
+  sessionCookie,
   toMe,
   upsertUser,
 } from '../auth.ts';
@@ -27,9 +29,10 @@ export const phoneSchema = z
 export function accountRoutes(app: FastifyInstance, { db, config }: Ctx) {
   const google = new OAuth2Client();
 
-  const startSession = (reply: FastifyReply, userId: string) => {
+  const startSession = (request: FastifyRequest, reply: FastifyReply, userId: string) => {
     const { token, maxAgeSeconds } = createSession(db, userId);
-    reply.setCookie(SESSION_COOKIE, token, {
+    reply.clearCookie(LEGACY_SESSION_COOKIE, { path: '/' });
+    reply.setCookie(sessionCookie(requireApp(request)), token, {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',
@@ -56,7 +59,7 @@ export function accountRoutes(app: FastifyInstance, { db, config }: Ctx) {
       { email: p.email, name: p.name ?? p.email, googleSub: p.sub, photoUrl: p.picture ?? null },
       config.adminEmails,
     );
-    startSession(reply, user.id);
+    startSession(request, reply, user.id);
     return toMe(user);
   });
 
@@ -64,15 +67,17 @@ export function accountRoutes(app: FastifyInstance, { db, config }: Ctx) {
     app.post('/auth/dev-login', async (request, reply) => {
       const body = parse(z.object({ email: z.email(), name: z.string().min(1).max(80) }), request.body);
       const user = upsertUser(db, { email: body.email, name: body.name, googleSub: null, photoUrl: null }, config.adminEmails);
-      startSession(reply, user.id);
+      startSession(request, reply, user.id);
       return toMe(user);
     });
   }
 
   app.post('/auth/logout', async (request, reply) => {
-    const token = request.cookies[SESSION_COOKIE];
+    const cookieName = sessionCookie(requireApp(request));
+    const token = request.cookies[cookieName];
     if (token) deleteSession(db, token);
-    reply.clearCookie(SESSION_COOKIE, { path: '/' });
+    reply.clearCookie(cookieName, { path: '/' });
+    reply.clearCookie(LEGACY_SESSION_COOKIE, { path: '/' });
     return reply.code(204).send();
   });
 

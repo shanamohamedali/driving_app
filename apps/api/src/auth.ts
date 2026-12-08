@@ -1,10 +1,29 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { FastifyReply, FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
-import type { Me, Role } from '@app/shared';
+import { APP_HEADER, ROLES, type Me, type Role } from '@app/shared';
 import { now, tx, type DB, type Row } from './db.ts';
 import { HttpError } from './lib/http.ts';
 
-export const SESSION_COOKIE = 'sid';
+/**
+ * The customer, driver and admin apps share one address, so each keeps its own session cookie
+ * (sid_customer, sid_driver, sid_admin). That lets one browser stay signed in to all three, with
+ * different accounts. Each app says which it is in the x-povaam-app header.
+ */
+export type AppName = Role;
+export const sessionCookie = (app: AppName) => `sid_${app}`;
+/** The cookie before per-app sessions; cleared when someone signs in or out. */
+export const LEGACY_SESSION_COOKIE = 'sid';
+
+export function appFromRequest(request: FastifyRequest): AppName | null {
+  const value = request.headers[APP_HEADER];
+  return (ROLES as readonly string[]).includes(String(value)) ? (value as AppName) : null;
+}
+
+export function requireApp(request: FastifyRequest): AppName {
+  const app = appFromRequest(request);
+  if (!app) throw new HttpError(400, `Missing or unknown ${APP_HEADER} header`);
+  return app;
+}
 const SESSION_DAYS = 30;
 
 export interface User {

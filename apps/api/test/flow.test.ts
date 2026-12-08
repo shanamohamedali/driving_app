@@ -21,22 +21,28 @@ async function call<T = any>(cookie: string | null, method: string, url: string,
   const res = await app.inject({
     method: method as 'GET',
     url: `/api${url}`,
-    headers: cookie ? { cookie } : {},
+    headers: cookie ? { cookie, 'x-povaam-app': cookie.slice(4, cookie.indexOf('=')) } : {},
     ...(body === undefined ? {} : { payload: body as object }),
   });
   return { status: res.statusCode, body: (res.body ? res.json() : undefined) as T };
 }
 
-async function login(email: string, name: string): Promise<string> {
-  const res = await app.inject({ method: 'POST', url: '/api/auth/dev-login', payload: { email, name } });
+/** Signs in to one app (customer, driver or admin) and returns its session cookie, e.g. "sid_admin=…". */
+async function login(email: string, name: string, appName: string): Promise<string> {
+  const res = await app.inject({
+    method: 'POST',
+    url: '/api/auth/dev-login',
+    headers: { 'x-povaam-app': appName },
+    payload: { email, name },
+  });
   assert.equal(res.statusCode, 200, res.body);
-  const sid = res.cookies.find((c) => c.name === 'sid');
+  const sid = res.cookies.find((c) => c.name === `sid_${appName}`);
   assert.ok(sid);
-  return `sid=${sid.value}`;
+  return `sid_${appName}=${sid.value}`;
 }
 
 test('full booking lifecycle', async () => {
-  const admin = await login('admin@example.com', 'Ops');
+  const admin = await login('admin@example.com', 'Ops', 'admin');
   assert.equal((await call(admin, 'GET', '/me')).body.role, 'admin');
 
   // Admin onboards two drivers.
@@ -46,7 +52,7 @@ test('full booking lifecycle', async () => {
   }
 
   // Customer sets up and books.
-  const customer = await login('priya@example.com', 'Priya');
+  const customer = await login('priya@example.com', 'Priya', 'customer');
   assert.equal((await call(customer, 'GET', '/me')).body.role, 'customer');
   const noPhone = await call(customer, 'POST', '/bookings', {});
   assert.equal(noPhone.status, 400);
@@ -99,8 +105,8 @@ test('full booking lifecycle', async () => {
   assert.equal(dup.status, 409);
 
   // Drivers come online nearby and see the request without the customer's phone.
-  const ravi = await login('ravi@example.com', 'Ravi');
-  const arun = await login('arun@example.com', 'Arun');
+  const ravi = await login('ravi@example.com', 'Ravi', 'driver');
+  const arun = await login('arun@example.com', 'Arun', 'driver');
   assert.equal((await call(ravi, 'GET', '/me')).body.role, 'driver');
   for (const d of [ravi, arun]) {
     assert.equal((await call(d, 'PUT', '/driver/status', { online: true, lat: 10.0159, lng: 76.3419 })).status, 200);
@@ -150,8 +156,8 @@ test('full booking lifecycle', async () => {
 });
 
 test('admin can reassign a booking', async () => {
-  const admin = await login('admin@example.com', 'Ops');
-  const customer = await login('meera@example.com', 'Meera');
+  const admin = await login('admin@example.com', 'Ops', 'admin');
+  const customer = await login('meera@example.com', 'Meera', 'customer');
   await call(customer, 'PATCH', '/me', { phone: '9000000001' });
   const car = (await call<Car>(customer, 'POST', '/cars', { make: 'Maruti', model: 'Swift', transmission: 'manual', registrationNumber: 'KL08MN4321' })).body;
   const booking = (await call<Booking>(customer, 'POST', '/bookings', {
@@ -170,7 +176,7 @@ test('admin can reassign a booking', async () => {
 
 test('roles are enforced', async () => {
   assert.equal((await call(null, 'GET', '/me')).status, 401);
-  const customer = await login('someone@example.com', 'Someone');
+  const customer = await login('someone@example.com', 'Someone', 'customer');
   assert.equal((await call(customer, 'GET', '/admin/bookings')).status, 403);
   assert.equal((await call(customer, 'GET', '/driver/requests')).status, 403);
 });

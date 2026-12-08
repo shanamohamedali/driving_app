@@ -51,6 +51,9 @@ export function isInServiceArea(lat: number, lng: number): boolean {
 }
 
 export const ROLES = ['customer', 'driver', 'admin'] as const;
+
+/** Sent by each app on every API call so the API uses that app's own session. Lowercase: Node lowercases header names. */
+export const APP_HEADER = 'x-povaam-app';
 export type Role = (typeof ROLES)[number];
 
 export const TRANSMISSIONS = ['manual', 'automatic'] as const;

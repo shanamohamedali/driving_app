@@ -20,15 +20,20 @@ async function call<T = any>(cookie: string | null, method: string, url: string,
     method: method as 'GET',
     url: `/api${url}`,
     remoteAddress: ip,
-    headers: cookie ? { cookie } : {},
+    headers: cookie ? { cookie, 'x-povaam-app': cookie.slice(4, cookie.indexOf('=')) } : {},
     ...(body === undefined ? {} : { payload: body as object }),
   });
   return { status: res.statusCode, body: (res.body ? res.json() : undefined) as T };
 }
 
-async function login(email: string): Promise<string> {
-  const res = await app.inject({ method: 'POST', url: '/api/auth/dev-login', payload: { email, name: email } });
-  return `sid=${res.cookies.find((c) => c.name === 'sid')!.value}`;
+async function login(email: string, appName: string): Promise<string> {
+  const res = await app.inject({
+    method: 'POST',
+    url: '/api/auth/dev-login',
+    headers: { 'x-povaam-app': appName },
+    payload: { email, name: email },
+  });
+  return `sid_${appName}=${res.cookies.find((c) => c.name === `sid_${appName}`)!.value}`;
 }
 
 const application = {
@@ -65,7 +70,7 @@ test('application form validates and stores one application per phone', async ()
     200,
   );
 
-  const admin = await login('admin@example.com');
+  const admin = await login('admin@example.com', 'admin');
   const list = (await call<DriverApplication[]>(admin, 'GET', '/admin/driver-applications')).body;
   assert.equal(list.length, 1);
   assert.equal(list[0]?.phone, '+919447012345');
@@ -81,8 +86,8 @@ test('too many applications from one connection are refused', async () => {
 });
 
 test('admin approves an application and the driver can sign in', async () => {
-  const admin = await login('admin@example.com');
-  const customer = await login('someone@example.com');
+  const admin = await login('admin@example.com', 'admin');
+  const customer = await login('someone@example.com', 'customer');
   assert.equal((await call(customer, 'GET', '/admin/driver-applications')).status, 403);
 
   const app1 = (await call<DriverApplication[]>(admin, 'GET', '/admin/driver-applications?status=new')).body.find(
@@ -102,7 +107,7 @@ test('admin approves an application and the driver can sign in', async () => {
   assert.equal(approved.body.status, 'approved');
   assert.equal((await call(admin, 'POST', `/admin/driver-applications/${app1.id}/approve`, {})).status, 409);
 
-  const driver = await login('suresh@example.com');
+  const driver = await login('suresh@example.com', 'driver');
   assert.equal((await call(driver, 'GET', '/me')).body.role, 'driver');
   const profile = (await call(driver, 'GET', '/driver/profile')).body;
   assert.equal(profile.approved, true);
