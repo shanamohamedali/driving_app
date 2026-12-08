@@ -29,7 +29,14 @@ export function createDriver(db: DB, d: NewDriver): string {
         .get(String(existing.id));
       if (open) throw new HttpError(409, `${email} has open bookings as a customer`);
       id = String(existing.id);
+      // A password nobody has proven owns this email must not become a way into a driver account.
+      // (A verified one, set with an emailed code, stays.)
+      const unverified = db.prepare('SELECT 1 FROM users WHERE id = ? AND password_hash IS NOT NULL AND password_verified = 0').get(id);
       db.prepare(`UPDATE users SET role = 'driver', name = ?, phone = ? WHERE id = ?`).run(d.name, d.phone, id);
+      if (unverified) {
+        db.prepare('UPDATE users SET password_hash = NULL WHERE id = ?').run(id);
+        db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
+      }
     } else {
       id = randomUUID();
       db.prepare(`INSERT INTO users (id, role, email, name, phone, created_at) VALUES (?, 'driver', ?, ?, ?, ?)`).run(

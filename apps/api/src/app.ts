@@ -5,6 +5,7 @@ import type { Config } from './config.ts';
 import type { DB } from './db.ts';
 import { registerFrontends } from './frontends.ts';
 import { HttpError } from './lib/http.ts';
+import type { Mailer } from './lib/mailer.ts';
 import { accountRoutes } from './routes/account.ts';
 import { adminRoutes } from './routes/admin.ts';
 import { bookingRoutes } from './routes/bookings.ts';
@@ -14,6 +15,8 @@ import { publicRoutes } from './routes/public.ts';
 export interface Ctx {
   db: DB;
   config: Config;
+  /** Tests pass one to read the emails; otherwise it comes from config.mailTransport. */
+  mailer?: Mailer | null;
 }
 
 export async function buildApp(ctx: Ctx, opts: { logger?: boolean; frontends?: boolean } = {}) {

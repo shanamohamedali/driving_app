@@ -847,3 +847,56 @@ a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Sign-in page: the road sign again, its rows now links ---------- */
+.signin-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 470px) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.signin-choice .sign-assembly {
+  justify-self: start;
+}
+.sign-links li {
+  display: block; /* the link inside carries the arrow + text grid */
+}
+.sign-links a {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 12px;
+  margin: -10px -12px;
+  border-radius: 8px;
+  color: var(--white);
+  text-decoration: none;
+}
+.sign-links a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sign-links a:focus-visible {
+  outline: 3px solid var(--marking);
+  outline-offset: 0;
+}
+.sign-links small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: #cfe6dc;
+}
+.signin-help h2 {
+  font-size: var(--step-1);
+  margin-bottom: 12px;
+}
+@media (max-width: 860px) {
+  .signin-choice {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .signin-choice .sign-assembly {
+    justify-self: stretch;
+  }
+}

@@ -100,6 +100,8 @@ interface Identity {
  * - Emails in ADMIN_EMAILS become admins.
  * - Drivers are created by an admin first (by email); their first sign-in links the account.
  * - Everyone else becomes a customer.
+ * - A Google sign-in proves the email, so it removes an unverified password set on that email
+ *   (whoever set it may not own the email) and ends its other sessions.
  */
 export function upsertUser(db: DB, identity: Identity, adminEmails: Set<string>): User {
   const email = identity.email.toLowerCase();
@@ -120,6 +122,10 @@ export function upsertUser(db: DB, identity: Identity, adminEmails: Set<string>)
 
     if (identity.googleSub && row.google_sub && row.google_sub !== identity.googleSub) {
       throw new HttpError(403, 'This email is linked to a different Google account');
+    }
+    if (identity.googleSub && !row.google_sub && row.password_hash != null && !Number(row.password_verified)) {
+      db.prepare('UPDATE users SET password_hash = NULL WHERE id = ?').run(String(row.id));
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').run(String(row.id));
     }
     db.prepare(
       `UPDATE users SET google_sub = COALESCE(google_sub, ?), photo_url = COALESCE(?, photo_url),

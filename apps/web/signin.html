@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- @include head -->
+    <title>Sign in | {{brand}}</title>
+    <meta name="description" content="Sign in to {{brand}} to book a driver for your car, or to the driver app if you drive with us." />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <!-- @include header -->
+
+    <main id="main">
+      <section class="page-intro">
+        <div class="wrap">
+          <h1>Sign in</h1>
+          <p class="lede">Where are you headed?</p>
+        </div>
+      </section>
+
+      <section class="section section-tight">
+        <div class="wrap signin-choice">
+          <div class="sign-assembly">
+            <nav class="sign" aria-label="Choose how you use {{brand}}">
+              <ul class="sign-rows sign-links">
+                <li>
+                  <a href="{{bookUrl}}">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40V9m0 0L12 21m12-12 12 12" /></svg>
+                    <span>Book a driver<small>For your own car, by the hour</small></span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{{driverAppUrl}}">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 24h31m0 0L27 12m12 12L27 36" /></svg>
+                    <span>I drive for {{brand}}<small>Trips, OTPs and earnings</small></span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <div class="sign-posts" aria-hidden="true"><span></span><span></span></div>
+          </div>
+
+          <div class="signin-help prose">
+            <h2>New here?</h2>
+            <p>Customers can create an account with Google or with an email and password when they book.</p>
+            <p>
+              Drivers need to be approved first. <a href="/drivers.html">Apply to drive</a> and we'll call you within
+              {{driverCallbackDays}}. Then sign in to the driver app with the Google account you gave us.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- @include footer -->
+  </body>
+</html>

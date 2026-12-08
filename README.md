@@ -97,6 +97,18 @@ How roles are decided:
 
 The API verifies the Google ID token and sets its own httpOnly session cookie. Native apps can later send the same Google ID token to the same endpoint.
 
+### Signing in
+
+- **Separate sign-in per app.** Each app sends an `x-povaam-app` header (`customer`, `driver` or `admin`), and the API keeps one cookie per app (`sid_customer`, `sid_driver`, `sid_admin`). So one browser can be signed in to all three, with different accounts.
+- **Email and password** work in the customer and driver apps, next to Google. Admins always use Google. Typing an email doesn't prove you own it, so a password is *unverified* until its owner enters a 6-digit code we email them:
+  - Customers can create an account with a password. Sign-up refuses emails in `ADMIN_EMAILS` and emails that already have an account. An unverified password opens only a customer account.
+  - **Forgot password?** emails a code (it works for 15 minutes and 5 tries). Entering it sets a new, verified password and signs out every other session.
+  - Drivers are added by an admin, so they set their first password the same way: "Set one with an emailed code" in the driver app, using the email they applied with. Only a verified password opens a driver account.
+  - When the email's owner signs in with Google, or an admin makes the account a driver, an *unverified* password is removed and its sessions end. A verified one stays.
+  - Passwords are hashed with scrypt (`apps/api/src/lib/passwords.ts`); codes are stored only as hashes. Sign-in, sign-up and code requests are rate-limited, and "forgot password" gives the same answer whether or not the email has an account.
+- **Emails** go out through `MAIL_TRANSPORT`. The only one so far is `log`, which writes the email (with its code) to the API log. It is the default in development. In production nothing is set, so reset codes are switched off: the apps hide "Forgot password?" and drivers can only use Google, until a real email sender (Gmail or Brevo) is added.
+- **"Book a driver | I'm a driver"** on the customer and driver sign-in screens moves between the two apps; it doesn't choose a role. The website's `/signin.html` offers the same choice. Someone who signs in to the driver app without being an approved driver is sent to the "Drive with us" application form.
+
 ## How it works
 
 **Booking states** (enforced in one place: `transition()` in `apps/api/src/lib/bookings.ts`):
